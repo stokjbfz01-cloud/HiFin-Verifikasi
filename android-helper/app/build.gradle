@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.hifin.verification'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.hifin.verification.helper'
+        minSdk 21
+        targetSdk 28
+        versionCode 1
+        versionName '1.0.0'
+    }
+}

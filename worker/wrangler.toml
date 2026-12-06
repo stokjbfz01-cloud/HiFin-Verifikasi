@@ -1,0 +1,7 @@
+name = "hifin-verification-api"
+main = "src/index.js"
+compatibility_date = "2026-12-06"
+workers_dev = true
+
+# Secrets and SUPER_ADMIN_UID are already configured in Cloudflare Dashboard.
+# Do not put Service Account JSON or LICENSE_HASH_SECRET in this file.

@@ -1,0 +1,19 @@
+<!-- The target APK already has INTERNET permission; do not add a duplicate. -->
+
+<!-- In the existing declaration for com.lunarwire.LoginActivity:
+     1. Remove only its MAIN/LAUNCHER intent-filter.
+     2. Set android:exported="false" to prevent direct external launch around the gate.
+     Keep the Activity declaration itself; VerificationActivity starts it internally. -->
+
+<!-- Add this Activity inside the existing <application>. -->
+<activity
+    android:name="com.hifin.verification.VerificationActivity"
+    android:exported="true"
+    android:screenOrientation="portrait">
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+    </intent-filter>
+</activity>
+
+<!-- Keep the existing Application class and all existing services unchanged. -->

@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>HiFin Admin Panel</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#26364f;--text:#edf3fc;--muted:#9aabc2;--accent:#55c2a2;--danger:#ff7474;--warn:#f5bd63}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#14243c 0,transparent 35%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#071711;font-weight:750;cursor:pointer}button.secondary{background:#263852;color:var(--text)}button.danger{background:#502b37;color:#ffd9df}button:disabled{opacity:.5;cursor:not-allowed}
+    input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#0b1424;color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)}label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field{margin-bottom:12px}.hint{color:var(--muted);font-size:12px}.hidden{display:none!important}
+    .wrap{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#67dfb5,#287d82);display:grid;place-items:center;color:#08211c;font-weight:900;font-size:17px}.brand h1{font-size:18px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.panel{background:linear-gradient(180deg,rgba(22,36,58,.97),rgba(15,26,43,.97));border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 28px #0002}.login{max-width:420px;margin:8vh auto}.login h2{margin:0 0 6px}.login p{color:var(--muted);margin:0 0 22px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat strong{display:block;font-size:26px;letter-spacing:-1px}.stat span{color:var(--muted);font-size:12px}.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px}.nav{display:flex;flex-direction:column;gap:7px}.nav button{background:transparent;color:var(--muted);text-align:left}.nav button.active,.nav button:hover{background:var(--panel2);color:var(--text)}.section{display:none}.section.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}.section-head h2{margin:0;font-size:19px}.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.toolbar select{max-width:320px}.spacer{height:14px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:650px}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted);font-weight:650;background:#0c1727}tr:last-child td{border-bottom:0}.status{display:inline-block;padding:3px 8px;border-radius:99px;background:#203f39;color:#83e1c1;font-size:11px}.status.off{background:#492d35;color:#ffb7c2}.status.exp{background:#4b3d28;color:#f7d08b}.buttonrow{display:grid;grid-template-columns:1.1fr 2fr auto auto;gap:8px;align-items:center;margin-bottom:8px}.toast{position:fixed;right:18px;bottom:18px;max-width:360px;background:#183a32;border:1px solid #2b6d5e;padding:12px 15px;border-radius:12px;box-shadow:0 8px 30px #0008;display:none}.toast.error{background:#492b34;border-color:#8a4655}.modalkey{padding:13px;border:1px dashed var(--accent);border-radius:12px;background:#0d1d27;word-break:break-all;font:600 16px ui-monospace,monospace;margin:12px 0}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.nav{display:grid;grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.wrap{padding:13px}.top{align-items:flex-start}.formgrid{grid-template-columns:1fr}.nav{grid-template-columns:repeat(2,1fr)}.buttonrow{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand"><div class="mark">HF</div><div><h1>HiFin Admin Panel</h1><p>Multi-Application License Management</p></div></div>
+      <button id="logoutBtn" class="secondary hidden">Keluar</button>
+    </header>
+
+    <section id="loginView" class="panel login">
+      <h2>Administrator Login</h2><p>Masuk menggunakan akun Firebase Authentication yang telah diberi role admin.</p>
+      <form id="loginForm">
+        <div class="field"><label>Email administrator</label><input id="email" type="email" autocomplete="username" required></div>
+        <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+        <button style="width:100%" type="submit">Masuk ke Panel</button>
+      </form>
+      <p id="loginMessage" class="hint" role="status"></p>
+    </section>
+
+    <main id="appView" class="hidden">
+      <div class="grid" style="margin-bottom:16px">
+        <div class="panel stat"><strong id="statApps">0</strong><span>Total aplikasi</span></div>
+        <div class="panel stat"><strong id="statKeys">0</strong><span>Total key</span></div>
+        <div class="panel stat"><strong id="statActive">0</strong><span>Key aktif</span></div>
+        <div class="panel stat"><strong id="statExpired">0</strong><span>Key kedaluwarsa</span></div>
+      </div>
+      <div class="layout">
+        <aside class="panel nav">
+          <button class="active" data-tab="apps">Application Management</button>
+          <button data-tab="keys">Key Management</button>
+          <button data-tab="buttons">Dynamic Buttons</button>
+          <button data-tab="settings">Konfigurasi Aplikasi</button>
+        </aside>
+        <div class="panel">
+          <section class="section active" id="tab-apps">
+            <div class="section-head"><div><h2>Application Management</h2><p>Daftarkan setiap APK menggunakan App ID dan package name sendiri.</p></div></div>
+            <form id="appForm">
+              <div class="formgrid">
+                <div class="field"><label>Application Name</label><input id="appName" placeholder="HiFin Inject" required></div>
+                <div class="field"><label>App ID (unik)</label><input id="appId" placeholder="APP-XXXXXX" required></div>
+                <div class="field"><label>Package Name</label><input id="packageName" placeholder="com.example.application" required></div>
+                <div class="field"><label>Status aplikasi</label><select id="appEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+                <div class="field"><label>Default Duration (jam)</label><input id="appDefaultHours" type="number" min="1" max="8760" value="24" required></div>
+                <div class="field"><label>Default Maximum Devices</label><input id="appDefaultDevices" type="number" min="1" max="50" value="1" required></div>
+              </div>
+              <div class="toolbar"><button type="button" class="secondary" id="generateAppId">Buat App ID</button><button type="submit">Simpan Aplikasi</button></div>
+            </form>
+            <div class="spacer"></div><h3>Aplikasi Terdaftar</h3>
+            <div class="tablewrap"><table><thead><tr><th>App ID</th><th>Nama</th><th>Package Name</th><th>Status</th></tr></thead><tbody id="appsTable"><tr><td colspan="4">Belum ada data.</td></tr></tbody></table></div>
+          </section>
+
+          <section class="section" id="tab-keys">
+            <div class="section-head"><div><h2>Key Management</h2><p>Key disimpan dalam bentuk hash. Key asli hanya ditampilkan sekali setelah dibuat.</p></div></div>
+            <div class="field"><label>Pilih aplikasi</label><select id="keyAppSelect"></select></div>
+            <form id="keyForm">
+              <div class="formgrid">
+                <div class="field"><label>Jenis key</label><select id="keyType"><option value="random">Random Key</option><option value="custom">Custom Key</option></select></div>
+                <div class="field hidden" id="customKeyWrap"><label>Custom Key</label><input id="customKey" placeholder="HIFIN-PREMIUM-001"></div>
+                <div class="field"><label>Jenis durasi</label><select id="durationType"><option value="hours">Jam</option><option value="days">Hari</option><option value="custom">Custom</option></select></div>
+                <div class="field"><label>Jumlah durasi</label><input id="durationAmount" type="number" min="1" max="24" value="24" required></div>
+                <div class="field hidden" id="customUnitWrap"><label>Satuan durasi custom</label><select id="customUnit"><option value="hours">Jam</option><option value="days">Hari</option></select></div>
+                <div class="field"><label>Awal masa berlaku</label><select id="startMode"><option value="first_activation">Saat aktivasi pertama</option><option value="created">Saat key dibuat</option></select></div>
+                <div class="field"><label>Maximum Devices</label><input id="maxDevices" type="number" min="1" max="50" value="1" required></div>
+              </div>
+              <div class="field"><label>Catatan (opsional)</label><input id="keyNotes" maxlength="200" placeholder="Nama pengguna / catatan admin"></div>
+              <button type="submit">Generate Verification Key</button>
+            </form>
+            <div id="createdKeyBox" class="hidden"><div class="modalkey" id="createdKeyText"></div><button id="copyKeyBtn" class="secondary" type="button">Salin Key</button><p class="hint">Simpan key ini sekarang. Sistem tidak menyimpan teks key asli sehingga tidak dapat ditampilkan ulang.</p></div>
+            <div class="spacer"></div><h3>Daftar Key</h3>
+            <div class="tablewrap"><table><thead><tr><th>Key (suffix)</th><th>Status</th><th>Aktivasi</th><th>Kedaluwarsa</th><th>Perangkat</th><th>Aksi</th></tr></thead><tbody id="keysTable"><tr><td colspan="6">Pilih aplikasi untuk memuat key.</td></tr></tbody></table></div>
+          </section>
+
+          <section class="section" id="tab-buttons">
+            <div class="section-head"><div><h2>Dynamic Button Configuration</h2><p>Tombol ini akan tampil di bawah formulir key Android.</p></div></div>
+            <div class="field"><label>Pilih aplikasi</label><select id="buttonAppSelect"></select></div>
+            <div id="buttonRows"></div>
+            <div class="toolbar"><button id="addButtonRow" class="secondary" type="button">Tambah Button</button><button id="saveButtons" type="button">Simpan Konfigurasi</button></div>
+            <p class="hint">Maksimal 10 tombol. URL wajib menggunakan HTTPS. Tombol yang Disabled tidak ditampilkan di aplikasi.</p>
+          </section>
+
+          <section class="section" id="tab-settings">
+            <div class="section-head"><div><h2>Konfigurasi Aplikasi</h2><p>Aktifkan atau nonaktifkan aplikasi yang telah terdaftar.</p></div></div>
+            <div class="field"><label>Pilih aplikasi</label><select id="settingsAppSelect"></select></div>
+            <div class="field"><label>Status</label><select id="settingsEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+            <button id="saveAppStatus">Simpan Status Aplikasi</button>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+
+    // Firebase Web App config untuk project HiFin Verification. API Key bersifat publik untuk Firebase client SDK.
+    const firebaseConfig = {
+      apiKey: 'AIzaSyDguw3y0rLCJ0AiFRSaq5ss9FdY-WnmZkI',
+      authDomain: 'hifin-verification.firebaseapp.com',
+      projectId: 'hifin-verification',
+      appId: '1:594455068017:web:f119eba3cf82a5f1b94ad0'
+    };
+    const API_BASE = 'https://hifin-verification-api.ssuu9640.workers.dev';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    let selectedAppId = '';
+    let apps = [];
+    let latestCreatedKey = '';
+    let authNotice = '';
+
+    const $ = id => document.getElementById(id);
+    function toast(message, error = false) {
+      const el = $('toast'); el.textContent = message; el.classList.toggle('error', error); el.style.display = 'block';
+      clearTimeout(toast.timer); toast.timer = setTimeout(() => el.style.display = 'none', 3600);
+    }
+    async function api(path, options = {}) {
+      const user = auth.currentUser;
+      const token = user ? await user.getIdToken() : '';
+      const route = path.startsWith('/') ? path : `/${path}`;
+      const response = await fetch(API_BASE + route, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(options.headers || {}) }
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || body.ok === false) throw new Error(body.error || `HTTP ${response.status}`);
+      return body;
+    }
+    function showLogin(message = '') { $('loginView').classList.remove('hidden'); $('appView').classList.add('hidden'); $('logoutBtn').classList.add('hidden'); $('loginMessage').textContent = message; }
+    function showApp() { $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden'); }
+    function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    $('loginForm').addEventListener('submit', async event => {
+      event.preventDefault(); $('loginMessage').textContent = 'Memeriksa akun...';
+      try { await signInWithEmailAndPassword(auth, $('email').value.trim(), $('password').value); }
+      catch (error) { $('loginMessage').textContent = error.message; }
+    });
+    $('logoutBtn').addEventListener('click', () => signOut(auth));
+    onAuthStateChanged(auth, async user => {
+      if (!user) { showLogin(authNotice); authNotice = ''; return; }
+      try {
+        const profile = await api('/api/admin/me');
+        if (!profile.ok || !['admin', 'super_admin'].includes(profile.role)) throw new Error('Akun ini belum memiliki hak administrator.');
+        showApp();
+        await loadApps();
+      } catch (error) {
+        authNotice = error.message || 'Akses administrator ditolak.';
+        await signOut(auth);
+      }
+    });
+
+    document.querySelectorAll('.nav button').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b === button));
+      document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === `tab-${button.dataset.tab}`));
+      if (button.dataset.tab === 'keys') loadLicenses();
+      if (button.dataset.tab === 'buttons') renderButtonRows();
+    }));
+
+    function appSelects() {
+      const selects = ['keyAppSelect','buttonAppSelect','settingsAppSelect'];
+      for (const id of selects) {
+        const select = $(id); const old = select.value;
+        select.innerHTML = apps.map(a => `<option value="${esc(a.appId)}">${esc(a.name)} (${esc(a.appId)})</option>`).join('');
+        if (apps.some(a => a.appId === old)) select.value = old;
+        else if (selectedAppId && apps.some(a => a.appId === selectedAppId)) select.value = selectedAppId;
+      }
+      if (!selectedAppId && apps.length) selectedAppId = apps[0].appId;
+      for (const id of selects) if (selectedAppId) $(id).value = selectedAppId;
+      refreshSettings();
+      applyKeyDefaults();
+    }
+    async function loadApps() {
+      const data = await api('/admin/apps'); apps = data.apps || [];
+      $('appsTable').innerHTML = apps.length ? apps.map(a => `<tr><td><b>${esc(a.appId)}</b></td><td>${esc(a.name)}</td><td>${esc(a.packageName)}</td><td><span class="status ${a.enabled?'':'off'}">${a.enabled?'Enabled':'Disabled'}</span></td></tr>`).join('') : '<tr><td colspan="4">Belum ada aplikasi.</td></tr>';
+      appSelects(); await loadStats(); if (selectedAppId) await loadLicenses();
+    }
+    async function loadStats() {
+      const data = await api('/admin/dashboard' + (selectedAppId ? `?appId=${encodeURIComponent(selectedAppId)}` : ''));
+      $('statApps').textContent = data.stats.apps; $('statKeys').textContent = data.stats.totalKeys;
+      $('statActive').textContent = data.stats.activeKeys; $('statExpired').textContent = data.stats.expiredKeys;
+    }
+    function currentApp() { return apps.find(a => a.appId === selectedAppId) || null; }
+    function applyKeyDefaults() {
+      const a = currentApp(); if (!a) return;
+      const seconds = Number(a.defaultDurationSeconds || 86400);
+      const hours = Math.max(1, Math.round(seconds / 3600));
+      if (hours <= 24) { $('durationType').value = 'hours'; $('durationAmount').value = hours; }
+      else if (hours % 24 === 0 && hours / 24 <= 7) { $('durationType').value = 'days'; $('durationAmount').value = hours / 24; }
+      else { $('durationType').value = 'custom'; $('customUnit').value = 'hours'; $('durationAmount').value = hours; }
+      updateDurationLimitsOnly();
+      $('maxDevices').value = Number(a.defaultMaxDevices || 1);
+    }
+    function updateDurationLimitsOnly() {
+      const type = $('durationType').value;
+      $('customUnitWrap').classList.toggle('hidden', type !== 'custom');
+      const unit = type === 'custom' ? $('customUnit').value : type;
+      $('durationAmount').max = unit === 'hours' ? (type === 'hours' ? 24 : 8760) : (type === 'days' ? 7 : 365);
+    }
+    function refreshSettings() { const a = currentApp(); if (a) $('settingsEnabled').value = String(a.enabled); }
+
+    $('generateAppId').addEventListener('click', () => $('appId').value = `APP-${crypto.randomUUID().slice(0,8).toUpperCase()}`);
+    $('appForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      try {
+        const body = { appId: $('appId').value.trim().toUpperCase(), name: $('appName').value.trim(), packageName: $('packageName').value.trim(), enabled: $('appEnabled').value === 'true', defaultDurationSeconds: Number($('appDefaultHours').value) * 3600, defaultMaxDevices: Number($('appDefaultDevices').value) };
+        await api('/admin/apps/save', { method: 'POST', body: JSON.stringify(body) });
+        selectedAppId = body.appId; await loadApps(); toast('Aplikasi berhasil disimpan.');
+      } catch (error) { toast(error.message, true); }
+    });
+
+    async function changeSelectedApp(id) {
+      selectedAppId = id;
+      for (const selectId of ['keyAppSelect','buttonAppSelect','settingsAppSelect']) if ($(selectId).value !== id) $(selectId).value = id;
+      refreshSettings();
+      applyKeyDefaults();
+      await loadStats();
+      await loadLicenses();
+      renderButtonRows();
+    }
+    $('keyAppSelect').addEventListener('change', e => changeSelectedApp(e.target.value));
+    $('buttonAppSelect').addEventListener('change', e => changeSelectedApp(e.target.value));
+    $('settingsAppSelect').addEventListener('change', e => changeSelectedApp(e.target.value));
+    $('keyType').addEventListener('change', () => $('customKeyWrap').classList.toggle('hidden', $('keyType').value !== 'custom'));
+    function updateDurationInput() {
+      const type = $('durationType').value;
+      $('customUnitWrap').classList.toggle('hidden', type !== 'custom');
+      const unit = type === 'custom' ? $('customUnit').value : type;
+      $('durationAmount').max = unit === 'hours' ? (type === 'hours' ? 24 : 8760) : (type === 'days' ? 7 : 365);
+      $('durationAmount').value = type === 'days' ? 1 : type === 'hours' ? 24 : 2;
+    }
+    $('durationType').addEventListener('change', updateDurationInput);
+    $('customUnit').addEventListener('change', updateDurationInput);
+
+    $('keyForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!selectedAppId) return toast('Pilih aplikasi terlebih dahulu.', true);
+      const amount = Number($('durationAmount').value); const type = $('durationType').value;
+      const unit = type === 'custom' ? $('customUnit').value : type;
+      const max = unit === 'hours' ? (type === 'hours' ? 24 : 8760) : (type === 'days' ? 7 : 365);
+      if (!Number.isInteger(amount) || amount < 1 || amount > max) return toast(`Durasi ${unit} harus antara 1 dan ${max}.`, true);
+      const seconds = amount * (unit === 'hours' ? 3600 : 86400);
+      try {
+        const data = await api('/admin/licenses/create', { method: 'POST', body: JSON.stringify({ appId: selectedAppId, keyType: $('keyType').value, customKey: $('customKey').value, durationSeconds: seconds, startMode: $('startMode').value, maxDevices: Number($('maxDevices').value), notes: $('keyNotes').value }) });
+        latestCreatedKey = data.key; $('createdKeyText').textContent = data.key; $('createdKeyBox').classList.remove('hidden');
+        await loadLicenses(); await loadStats(); toast('Key berhasil dibuat. Simpan key sebelum menutup halaman.');
+      } catch (error) { toast(error.message, true); }
+    });
+    $('copyKeyBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(latestCreatedKey); toast('Key disalin.'); } catch { toast('Clipboard tidak tersedia. Salin teks key secara manual.', true); } });
+
+    function fmt(value) { if (!value) return 'Belum aktif'; const d = new Date(value); return Number.isNaN(d.getTime()) ? '-' : d.toLocaleString('id-ID'); }
+    async function loadLicenses() {
+      if (!selectedAppId) { $('keysTable').innerHTML = '<tr><td colspan="6">Belum ada aplikasi.</td></tr>'; return; }
+      try {
+        const data = await api(`/admin/licenses?appId=${encodeURIComponent(selectedAppId)}`);
+        $('keysTable').innerHTML = data.licenses.length ? data.licenses.map(l => {
+          const expired = l.expiresAt && new Date(l.expiresAt).getTime() <= Date.now();
+          const statusClass = expired || l.status === 'REVOKED' || l.status === 'DISABLED' ? 'off' : '';
+          const status = expired ? 'EXPIRED' : l.status;
+          const action = l.status === 'REVOKED' ? '' : `<button class="secondary" data-action="${l.status==='ACTIVE'?'disable':'enable'}" data-id="${l.id}">${l.status==='ACTIVE'?'Disable':'Enable'}</button> <button class="danger" data-action="reset" data-id="${l.id}">Reset Device</button> <button class="danger" data-action="revoke" data-id="${l.id}">Revoke</button>`;
+          return `<tr><td><b>••••${esc(l.suffix)}</b></td><td><span class="status ${statusClass}">${esc(status)}</span></td><td>${fmt(l.activatedAt)}</td><td>${fmt(l.expiresAt)}</td><td>${l.activeDevices}/${l.maxDevices}</td><td>${action}</td></tr>`;
+        }).join('') : '<tr><td colspan="6">Belum ada key untuk aplikasi ini.</td></tr>';
+        $('keysTable').querySelectorAll('button[data-action]').forEach(btn => btn.addEventListener('click', async () => {
+          const action = btn.dataset.action; const licenseId = btn.dataset.id;
+          if (action === 'reset') {
+            if (!confirm('Reset semua aktivasi perangkat untuk key ini?')) return;
+            try { await api('/admin/activations/reset', { method:'POST', body:JSON.stringify({licenseId}) }); toast('Aktivasi perangkat direset.'); await loadLicenses(); }
+            catch(error){toast(error.message,true)} return;
+          }
+          if (action === 'revoke' && !confirm('Cabut key secara permanen? Key tidak dapat diaktifkan kembali.')) return;
+          try { await api('/admin/licenses/action', { method:'POST', body:JSON.stringify({licenseId,action}) }); toast('Status key diperbarui.'); await loadLicenses(); await loadStats(); }
+          catch(error){toast(error.message,true)}
+        }));
+      } catch (error) { toast(error.message, true); }
+    }
+
+    function renderButtonRows() {
+      const a = currentApp(); const buttons = (a?.buttons || []).slice().sort((x,y)=>(x.order||0)-(y.order||0));
+      $('buttonRows').innerHTML = buttons.map(b => buttonRow(b.text, b.url, b.enabled)).join('');
+    }
+    function buttonRow(text = '', url = '', enabled = true) {
+      return `<div class="buttonrow"><input data-button-text maxlength="60" placeholder="Teks tombol" value="${esc(text)}"><input data-button-url placeholder="https://example.com" value="${esc(url)}"><label style="margin:0;white-space:nowrap"><input data-button-enabled type="checkbox" ${enabled?'checked':''} style="width:auto;vertical-align:middle"> Aktif</label><button type="button" class="danger" data-remove-button>Hapus</button></div>`;
+    }
+    $('addButtonRow').addEventListener('click', () => {
+      if ($('buttonRows').querySelectorAll('.buttonrow').length >= 10) return toast('Maksimal 10 tombol.', true);
+      $('buttonRows').insertAdjacentHTML('beforeend', buttonRow()); attachRemoveButtons();
+    });
+    function attachRemoveButtons() { $('buttonRows').querySelectorAll('[data-remove-button]').forEach(btn => btn.onclick = () => btn.closest('.buttonrow').remove()); }
+    attachRemoveButtons();
+    $('saveButtons').addEventListener('click', async () => {
+      if (!selectedAppId) return toast('Pilih aplikasi terlebih dahulu.', true);
+      const buttons = [...$('buttonRows').querySelectorAll('.buttonrow')].map(row => ({ text: row.querySelector('[data-button-text]').value, url: row.querySelector('[data-button-url]').value, enabled: row.querySelector('[data-button-enabled]').checked }));
+      try { await api('/admin/buttons/save', { method:'POST', body:JSON.stringify({appId:selectedAppId,buttons}) });
+        const a = currentApp(); if (a) a.buttons = buttons; toast('Konfigurasi tombol disimpan.');
+      } catch(error){toast(error.message,true)}
+    });
+    $('saveAppStatus').addEventListener('click', async () => {
+      const a = currentApp(); if (!a) return toast('Pilih aplikasi.', true);
+      try { await api('/admin/apps/save', { method:'POST', body:JSON.stringify({appId:a.appId,name:a.name,packageName:a.packageName,enabled:$('settingsEnabled').value==='true'}) }); await loadApps(); toast('Status aplikasi diperbarui.'); }
+      catch(error){toast(error.message,true)}
+    });
+  </script>
+</body>
+</html>

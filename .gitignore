@@ -1,0 +1,11 @@
+# Local secrets and deployment state
+.env
+.dev.vars
+.firebase/
+.firebaserc
+node_modules/
+.DS_Store
+*.jks
+*.keystore
+local.properties
+build/
